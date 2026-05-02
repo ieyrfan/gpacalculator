@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Calculator • Malaysian Student</title>
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2d3436;
+            --sub: #636e72;
+            --border: #e9ecef;
+            --accent: #6c5ce7;
+            --accent2: #a29bfe;
+            --green: #00b894;
+            --gold: #fdcb6e;
+            --red: #ff7675;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 0 1.5rem;
+        }
+        .header .icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            color: var(--sub);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* Grade Grid */
+        .grade-ref {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .grade-ref h3 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--sub);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .grade-rows {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .grade-chip {
+            background: #f1f3f5;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            background: var(--card);
+            padding: 6px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--sub);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .tab-btn:hover { background: #f1f3f5; color: var(--text); }
+        .tab-btn.active {
+            background: var(--text);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Card */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+        .card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        /* Form */
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: end;
+        }
+        @media (max-width: 500px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fafafa;
+            color: var(--text);
+            transition: border 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent2);
+            background: white;
+        }
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23636e72'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--text);
+            color: white;
+        }
+        .btn-primary:hover { background: #1a1a1a; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover { background: #f1f3f5; }
+        .btn-ghost {
+            background: #f1f3f5;
+            color: var(--text);
+        }
+        .btn-ghost:hover { background: #e9ecef; }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* Result */
+        .result {
+            background: #f8f9ff;
+            border: 2px solid var(--accent2);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        .result.show { display: block; }
+        .result .big-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -1px;
+        }
+        .result p { color: var(--sub); font-size: 0.9rem; }
+
+        /* CGPA Box */
+        .cgpa-box {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            margin-top: 16px;
+            display: none;
+        }
+        .cgpa-box.show { display: block; }
+        .cgpa-box .big-number {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        /* Semester Item */
+        .sem-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            background: #fafafa;
+            transition: all 0.2s;
+        }
+        .sem-item:hover { background: #f1f3f5; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .badge-1 { background: #d4edda; color: #155724; }
+        .badge-2 { background: #d1ecf1; color: #0c5460; }
+        .badge-3 { background: #fff3cd; color: #856404; }
+        .badge-4 { background: #f8d7da; color: #721c24; }
+
+        /* Progress Bar */
+        .bar-wrap {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.6s;
+        }
+
+        /* Page */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            color: var(--sub);
+            font-size: 0.85rem;
+        }
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .footer a:hover { text-decoration: underline; }
+        .footer .copy {
+            margin-top: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Quote */
+        .quote {
+            display: inline-block;
+            background: #f1f3f5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--sub);
+            font-style: italic;
+            margin: 8px 0;
+        }
+
+        /* Delete button */
+        .del-btn {
+            background: none;
+            border: none;
+            color: #b2bec3;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .del-btn:hover { color: var(--red); background: #fff5f5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <span class="icon">🎓</span>
+            <h1>GPA Calculator</h1>
+            <p>Malaysian University Grading System</p>
+        </div>
+
+        <!-- Grade Reference -->
+        <div class="grade-ref">
+            <h3>📋 Grade Reference</h3>
+            <div class="grade-rows">
+                <span class="grade-chip">A+ 4.00</span>
+                <span class="grade-chip">A 4.00</span>
+                <span class="grade-chip">A- 3.67</span>
+                <span class="grade-chip">B+ 3.33</span>
+                <span class="grade-chip">B 3.00</span>
+                <span class="grade-chip">B- 2.67</span>
+                <span class="grade-chip">C+ 2.33</span>
+                <span class="grade-chip">C 2.00</span>
+                <span class="grade-chip">C- 1.67</span>
+                <span class="grade-chip">D+ 1.33</span>
+                <span class="grade-chip">D 1.00</span>
+                <span class="grade-chip">F 0.00</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('gpa')">📊 GPA</button>
+            <button class="tab-btn" onclick="switchTab('target')">🎯 Target</button>
+            <button class="tab-btn" onclick="switchTab('progress')">📈 Progress</button>
+            <button class="tab-btn" onclick="switchTab('whatif')">🤔 What-If</button>
+            <button class="tab-btn" onclick="switchTab('predictor')">🔮 Predict</button>
+        </div>
+
+        <!-- ===== GPA CALCULATOR ===== -->
+        <div id="page-gpa" class="page active">
+            <div class="card">
+                <h2>Calculate Semester GPA</h2>
+                <p style="color: var(--sub); font-size: 0.85rem; margin-bottom: 16px;">Add your subjects, credit hours, and grades</p>
+                <div id="subjects-container">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" placeholder="e.g. Calculus II" class="s-name">
+                        </div>
+                        <div class="form-group">
+                            <label>Credits</label>
+                            <input type="number" min="1" max="6" value="3" class="s-credit">
+                        </div>
+                        <div class="form-group">
+                            <label>Grade</label>
+                            <select class="s-grade">
+                                <option value="4.00">A+</option>
+                                <option value="4.00">A</option>
+                                <option value="3.67">A-</option>
+                                <option value="3.33">B+</option>
+                                <option value="3.00">B</option>
+                                <option value="2.67">B-</option>
+                                <option value="2.33">C+</option>
+                                <option value="2.00" selected>C</option>
+                                <option value="1.67">C-</option>
+                                <option value="1.33">D+</option>
+                                <option value="1.00">D</option>
+                                <option value="0.00">F</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="addSubject()">+ Add Subject</button>
+                    <button class="btn btn-primary" onclick="calcGPA()">Calculate GPA</button>
+                    <button class="btn btn-ghost" onclick="saveSem()">Save Semester</button>
+                </div>
+                <div id="gpa-result" class="result">
+                    <p>Semester GPA</p>
+                    <div class="big-number" id="gpa-num">0.00</div>
+                    <p>Credits: <strong id="gpa-cr">0</strong></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Semester History</h2>
+                <div id="sem-list"><p style="color: var(--sub); font-size: 0.85rem;">No semesters saved yet</p></div>
+                <div id="cgpa-box" class="cgpa-box">
+                    <p>Cumulative CGPA</p>
+                    <div class="big-number" id="cgpa-num">0.00</div>
+                    <p id="cgpa-class"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TARGET SETTER ===== -->
+        <div id="page-target" class="page">
+            <div class="card">
+                <h2>Set CGPA Target</h2>
+                <div class="form-group"><label>Target CGPA</label><input type="number" id="t-target" min="0" max="4" step="0.01" value="3.50"></div>
+                <div class="form-group"><label>Current CGPA</label><input type="number" id="t-curr" min="0" max="4" step="0.01" value="3.00"></div>
+                <div class="form-group"><label>Credits Completed</label><input type="number" id="t-done" value="60"></div>
+                <div class="form-group"><label>Remaining Credits</label><input type="number" id="t-left" value="15"></div>
+                <button class="btn btn-primary" onclick="calcTarget()">Calculate Target</button>
+                <div id="target-result" class="result">
+                    <div class="bar-wrap"><div class="bar-fill" id="t-bar" style="width:0%;"></div></div>
+                    <p id="t-msg" style="margin-top:8px;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PROGRESS ===== -->
+        <div id="page-progress" class="page">
+            <div class="card">
+                <h2>Academic Progress</h2>
+                <div id="progress-table"><p style="color: var(--sub); font-size: 0.85rem;">Save semesters to view progress</p></div>
+            </div>
+        </div>
+
+        <!-- ===== WHAT-IF ===== -->
+        <div id="page-whatif" class="page">
+            <div class="card">
+                <h2>What-If Simulator</h2>
+                <div class="form-group"><label>Current CGPA</label><input type="number" id="w-curr" min="0" max="4" step="0.01" value="3.00"></div>
+                <div class="form-group"><label>Credits Completed</label><input type="number" id="w-done" value="80"></div>
+                <p style="font-weight:700; margin-top:12px; color: var(--sub);">Upcoming Subjects:</p>
+                <div id="w-subjects">
+                    <div class="form-row">
+                        <div class="form-group"><label>Subject</label><input type="text" value="Subject A" class="w-name"></div>
+                        <div class="form-group"><label>Credits</label><input type="number" value="3" class="w-credit"></div>
+                        <div class="form-group"><label>Grade</label>
+                            <select class="w-grade">
+                                <option value="4.00">A+</option><option value="4.00">A</option>
+                                <option value="3.67">A-</option><option value="3.33">B+</option>
+                                <option value="3.00">B</option><option value="2.67">B-</option>
+                                <option value="2.33">C+</option><option value="2.00">C</option>
+                                <option value="1.67">C-</option><option value="1.33">D+</option>
+                                <option value="1.00">D</option><option value="0.00">F</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="addWhatIf()">+ Add Subject</button>
+                    <button class="btn btn-primary" onclick="calcWhatIf()">Simulate CGPA</button>
+                </div>
+                <div id="whatif-result" class="result">
+                    <p>Projected CGPA</p>
+                    <div class="big-number" id="w-new">0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PREDICTOR ===== -->
+        <div id="page-predictor" class="page">
+            <div class="card">
+                <h2>Exam Score Predictor</h2>
+                <p style="color: var(--sub); font-size: 0.85rem; margin-bottom: 16px;">Find out what exam score you need</p>
+                <div class="form-group"><label>Coursework Score (%)</label><input type="number" id="p-cw" min="0" max="100" value="70"></div>
+                <div class="form-group"><label>Coursework Weight (%)</label><input type="number" id="p-cw-wt" min="0" max="100" value="40"></div>
+                <div class="form-group"><label>Target Grade</label>
+                    <select id="p-grade">
+                        <option value="80">A+ / A (80+)</option>
+                        <option value="75">A- (75-79)</option>
+                        <option value="70">B+ (70-74)</option>
+                        <option value="65" selected>B (65-69)</option>
+                        <option value="60">B- (60-64)</option>
+                        <option value="55">C+ (55-59)</option>
+                        <option value="50">C (50-54)</option>
+                        <option value="45">C- (45-49)</option>
+                        <option value="40">D+ (40-44)</option>
+                        <option value="35">D (35-39)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="predictExam()">Calculate Required Score</button>
+                <div id="predict-result" class="result">
+                    <p>Required Final Exam Score</p>
+                    <div class="big-number" id="p-score">0%</div>
+                    <p id="p-msg"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span class="quote">💡 Your GPA doesn't define you, but it opens doors</span>
+            <br><br>
+            <a href="https://irfanrizal.netlify.app/" target="_blank">🚀 Visit Creator's Portfolio</a>
+            <p class="copy">© 2026 IrfanRizal. All rights reserved.</p>
+            <p style="font-size:0.75rem; margin-top:4px;">Made with ❤️ in Malaysia 🇲🇾</p>
+        </div>
+    </div>
+
+    <script>
+        var semesters = [];
+        var curGPA = 0, curCredits = 0;
+
+        try {
+            var s = localStorage.getItem('gpaData');
+            if (s) semesters = JSON.parse(s);
+        } catch(e) {}
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+            event.target.classList.add('active');
+            document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+            document.getElementById('page-' + name).classList.add('active');
+            if (name === 'progress') showProgress();
+        }
+
+        function addSubject() {
+            var d = document.createElement('div');
+            d.className = 'form-row';
+            d.innerHTML = '<div class="form-group"><label>Subject</label><input type="text" placeholder="e.g. Physics 101" class="s-name"></div>' +
+                '<div class="form-group"><label>Credits</label><input type="number" min="1" max="6" value="3" class="s-credit"></div>' +
+                '<div class="form-group"><label>Grade</label><select class="s-grade"><option value="4.00">A+</option><option value="4.00">A</option><option value="3.67">A-</option><option value="3.33">B+</option><option value="3.00">B</option><option value="2.67">B-</option><option value="2.33">C+</option><option value="2.00" selected>C</option><option value="1.67">C-</option><option value="1.33">D+</option><option value="1.00">D</option><option value="0.00">F</option></select></div>' +
+                '<button class="del-btn" onclick="this.parentElement.remove()" style="align-self:center;">✕</button>';
+            document.getElementById('subjects-container').appendChild(d);
+        }
+
+        function calcGPA() {
+            var rows = document.querySelectorAll('#subjects-container .form-row');
+            var pts = 0, cr = 0;
+            rows.forEach(function(r){
+                var c = parseFloat(r.querySelector('.s-credit').value);
+                var g = parseFloat(r.querySelector('.s-grade').value);
+                if (!isNaN(c) && !isNaN(g) && c > 0) { pts += c * g; cr += c; }
+            });
+            if (cr === 0) { alert('Please add at least one subject'); return; }
+            curGPA = parseFloat((pts / cr).toFixed(2));
+            curCredits = cr;
+            document.getElementById('gpa-result').classList.add('show');
+            document.getElementById('gpa-num').textContent = curGPA.toFixed(2);
+            document.getElementById('gpa-cr').textContent = cr;
+        }
+
+        function saveSem() {
+            if (!curGPA || !curCredits) { alert('Calculate GPA first'); return; }
+            semesters.push({
+                name: 'Sem ' + (semesters.length + 1),
+                gpa: curGPA,
+                credits: curCredits,
+                date: new Date().toLocaleDateString('en-MY')
+            });
+            try { localStorage.setItem('gpaData', JSON.stringify(semesters)); } catch(e) {}
+            renderSems();
+            alert('Semester saved! ✅');
+        }
+
+        function renderSems() {
+            var list = document.getElementById('sem-list');
+            if (semesters.length === 0) {
+                list.innerHTML = '<p style="color:var(--sub);font-size:0.85rem;">No semesters saved yet</p>';
+                document.getElementById('cgpa-box').classList.remove('show');
+                return;
+            }
+            list.innerHTML = semesters.map(function(s,i){
+                var bc = 'badge-1';
+                if (s.gpa < 2.5) bc = 'badge-4';
+                else if (s.gpa < 3.0) bc = 'badge-3';
+                else if (s.gpa < 3.5) bc = 'badge-2';
+                return '<div class="sem-item"><div><strong>'+s.name+'</strong> <span style="color:var(--sub);font-size:0.8rem;">'+s.date+'</span></div>' +
+                    '<div style="display:flex;align-items:center;gap:8px;"><span class="badge '+bc+'">'+s.gpa.toFixed(2)+'</span>' +
+                    '<span style="font-size:0.8rem;color:var(--sub);">'+s.credits+' cr</span>' +
+                    '<button class="del-btn" onclick="delSem('+i+')">✕</button></div></div>';
+            }).join('');
+            showCGPA();
+        }
+
+        function delSem(i) {
+            semesters.splice(i,1);
+            try { localStorage.setItem('gpaData', JSON.stringify(semesters)); } catch(e) {}
+            renderSems();
+        }
+
+        function showCGPA() {
+            if (semesters.length === 0) return;
+            var pts = 0, cr = 0;
+            semesters.forEach(function(s){ pts += s.gpa * s.credits; cr += s.credits; });
+            var cgpa = (pts / cr).toFixed(2);
+            document.getElementById('cgpa-box').classList.add('show');
+            document.getElementById('cgpa-num').textContent = cgpa;
+            var cl = '';
+            var cn = parseFloat(cgpa);
+            if (cn >= 3.67) cl = 'First Class Honors 🏆';
+            else if (cn >= 3.00) cl = 'Second Class Upper 🥈';
+            else if (cn >= 2.50) cl = 'Second Class Lower 🥉';
+            else if (cn >= 2.00) cl = 'Pass';
+            else cl = 'Keep going! 💪';
+            document.getElementById('cgpa-class').textContent = cl;
+        }
+
+        function calcTarget() {
+            var tg = parseFloat(document.getElementById('t-target').value);
+            var cu = parseFloat(document.getElementById('t-curr').value);
+            var dn = parseFloat(document.getElementById('t-done').value);
+            var rm = parseFloat(document.getElementById('t-left').value);
+            var nd = ((tg * (dn + rm)) - (cu * dn)) / rm;
+            var bar = document.getElementById('t-bar');
+            var pct = Math.min((cu/tg)*100, 100);
+            bar.style.width = pct + '%';
+            bar.style.background = nd > 4 ? '#ff7675' : nd > 3.5 ? '#fdcb6e' : '#00b894';
+            document.getElementById('t-msg').textContent = nd > 4 ? 'Impossible target 😔' : nd < 0 ? 'Already achieved! 🎉' : 'You need GPA ' + nd.toFixed(2) + ' for remaining ' + rm + ' credits';
+            document.getElementById('target-result').classList.add('show');
+        }
+
+        function showProgress() {
+            var el = document.getElementById('progress-table');
+            if (semesters.length === 0) { el.innerHTML = '<p style="color:var(--sub);font-size:0.85rem;">Save semesters to view progress</p>'; return; }
+            var h = '<table style="width:100%;border-collapse:collapse;"><tr style="border-bottom:2px solid var(--border);"><th style="text-align:left;padding:8px;">Semester</th><th>GPA</th><th>Credits</th><th>CGPA</th></tr>';
+            var pts = 0, cr = 0;
+            semesters.forEach(function(s){
+                pts += s.gpa * s.credits; cr += s.credits;
+                h += '<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">'+s.name+'</td><td>'+s.gpa.toFixed(2)+'</td><td>'+s.credits+'</td><td><strong>'+(pts/cr).toFixed(2)+'</strong></td></tr>';
+            });
+            h += '</table>';
+            el.innerHTML = h;
+        }
+
+        function addWhatIf() {
+            var d = document.createElement('div');
+            d.className = 'form-row';
+            d.innerHTML = '<div class="form-group"><label>Subject</label><input type="text" value="New Subject" class="w-name"></div>' +
+                '<div class="form-group"><label>Credits</label><input type="number" value="3" class="w-credit"></div>' +
+                '<div class="form-group"><label>Grade</label><select class="w-grade"><option value="4.00">A+</option><option value="4.00">A</option><option value="3.67">A-</option><option value="3.33">B+</option><option value="3.00">B</option><option value="2.67">B-</option><option value="2.33">C+</option><option value="2.00">C</option><option value="1.67">C-</option><option value="1.33">D+</option><option value="1.00">D</option><option value="0.00">F</option></select></div>' +
+                '<button class="del-btn" onclick="this.parentElement.remove()" style="align-self:center;">✕</button>';
+            document.getElementById('w-subjects').appendChild(d);
+        }
+
+        function calcWhatIf() {
+            var cu = parseFloat(document.getElementById('w-curr').value);
+            var dn = parseFloat(document.getElementById('w-done').value);
+            var rows = document.querySelectorAll('#w-subjects .form-row');
+            var pts = 0, cr = 0;
+            rows.forEach(function(r){
+                var c = parseFloat(r.querySelector('.w-credit').value);
+                var g = parseFloat(r.querySelector('.w-grade').value);
+                if (!isNaN(c) && !isNaN(g)) { pts += c * g; cr += c; }
+            });
+            var nw = ((cu*dn) + pts) / (dn + cr);
+            document.getElementById('whatif-result').classList.add('show');
+            document.getElementById('w-new').textContent = nw.toFixed(2);
+        }
+
+        function predictExam() {
+            var cw = parseFloat(document.getElementById('p-cw').value);
+            var wt = parseFloat(document.getElementById('p-cw-wt').value);
+            var tg = parseFloat(document.getElementById('p-grade').value);
+            var cwC = (cw * wt) / 100;
+            var exP = 100 - wt;
+            var nd = ((tg - cwC) / exP) * 100;
+            document.getElementById('predict-result').classList.add('show');
+            document.getElementById('p-score').textContent = Math.round(nd) + '%';
+            if (nd > 100) document.getElementById('p-msg').textContent = 'Impossible! Try a lower target grade.';
+            else if (nd < 0) document.getElementById('p-msg').textContent = 'Already secured! 🎉';
+            else document.getElementById('p-msg').textContent = 'You need ' + Math.round(nd) + '% on the final exam.';
+        }
+
+        renderSems();
+    </script>
+</body>
+</html>
